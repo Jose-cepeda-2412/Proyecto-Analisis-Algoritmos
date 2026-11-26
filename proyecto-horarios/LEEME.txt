@@ -1,0 +1,93 @@
+GENERADOR DE HORARIOS UNIVERSITARIOS
+Java sencillo, consola y archivos CSV. Sin librerias externas.
+
+1. EJECUTAR
+Instala un JDK 8 o posterior (incluye java y javac).
+Descomprime el proyecto y abre la carpeta proyecto-horarios en VS Code.
+Abre la terminal dentro de esa carpeta y ejecuta:
+
+javac -encoding UTF-8 *.java
+java Main
+
+Primero elige 1 y pulsa Enter para cargar la carpeta datos.
+Luego elige 2 para consultar la informacion, 3 para un estudiante o 4 para todos.
+Al generar, selecciona el nivel 1, 2 o 3. Usa 0 para salir.
+
+2. ORDEN RECOMENDADO PARA LEER EL CODIGO
+BloqueHorario.java: dia y franja de una clase.
+Profesor.java: identificador y nombre de un profesor.
+Grupo.java: profesor y lista de bloques de un grupo.
+Materia.java: materia y lista de sus grupos disponibles.
+Solicitud.java: materia deseada y profesor preferido opcional.
+Estudiante.java: estudiante y lista de solicitudes.
+Horario.java: grupos elegidos, matriz ocupada y conteo de huecos.
+GeneradorHorarios.java: algoritmo de los tres niveles.
+DatosCSV.java: carga y validacion de los datos.
+Main.java: menu, consultas y presentacion de resultados.
+
+Los atributos de los TADs son accesibles desde las otras clases de la misma
+carpeta para mantener el ejemplo sencillo. Las clases usan el paquete por defecto.
+ArrayList es una lista que puede crecer. HashMap permite guardar y consultar
+resultados usando una clave. No se usan streams, frameworks ni operaciones de bits.
+
+3. NIVELES INCREMENTALES
+Nivel 1: encuentra la primera combinacion completa sin cruces. No optimiza.
+Nivel 2: prueba las alternativas compatibles y maximiza las preferencias F.
+Nivel 3: maximiza F-L; L cuenta los huecos entre clases de un mismo dia.
+En un empate se conserva la primera alternativa encontrada en el orden del CSV.
+Cada materia recibe exactamente un grupo. Las preferencias son flexibles.
+Cada estudiante se resuelve de manera independiente; no se manejan cupos.
+La consola siempre muestra F, L y F-L. Solo el nivel 3 optimiza F-L.
+
+El metodo resolver(i) en GeneradorHorarios procesa la solicitud i y resuelve
+las siguientes llamandose con i+1. Prueba un grupo, marca sus bloques, resuelve
+lo que falta y deshace las marcas antes de intentar otra opcion.
+
+La programacion dinamica aparece en memoria: la clave contiene i y las 15
+casillas de la matriz. Dos caminos con la misma clave tienen exactamente las
+mismas decisiones futuras. Por eso se guarda el mejor valor de lo que falta,
+no la puntuacion acumulada del camino anterior. decisiones guarda el grupo
+que obtuvo ese valor para reconstruir el horario al terminar.
+
+4. CAMBIAR LOS DATOS
+Los archivos estan en UTF-8 y separados por comas, sin comillas ni comas
+dentro de nombres. El encabezado debe coincidir con los ejemplos incluidos.
+
+estudiantes.csv: id,nombre
+materias.csv: id,nombre
+grupos.csv: grupoId,materiaId,profesorId,profesorNombre,dia,bloque
+solicitudes.csv: estudianteId,materiaId,profesorPreferidoId
+
+En los CSV: dia 1=lunes, ..., 5=viernes.
+Bloque 1=07:00-09:00, 2=09:00-11:00, 3=11:00-13:00.
+Dentro de Java se resta 1 para usar indices de matriz desde 0.
+Para varios bloques del mismo grupo, repite su fila cambiando dia o bloque.
+No repitas exactamente el mismo bloque de un grupo.
+El identificador del grupo es unico en todo el archivo.
+Una preferencia vacia se escribe dejando la coma final: 3,2,
+Las materias que desea cursar cada estudiante se configuran en solicitudes.csv.
+Una materia sin grupos se acepta; si se solicita, no habra horario completo.
+Una preferencia sin grupo disponible se acepta; no obliga a elegir ese profesor.
+El menu informa por separado cuando un estudiante no tiene solicitudes.
+
+5. EJEMPLOS PARA ENTENDER LA DIFERENCIA ENTRE NIVELES
+Carlos (id 2):
+- Nivel 1: selecciona el grupo 101, primera opcion valida.
+- Nivel 2: selecciona el 102 porque cumple su preferencia de profesor.
+
+Sofia (id 5):
+- Nivel 2: grupos 101 y 301; F=1, L=1, puntuacion=0.
+- Nivel 3: grupos 102 y 301; F=1, L=0, puntuacion=1.
+El nivel 3 elimina el hueco del lunes entre 09:00 y 11:00.
+
+Diego (id 4):
+- Sus dos materias solo tienen clase el jueves en el mismo bloque.
+- Los tres niveles informan que no existe un horario completo sin cruces.
+
+6. COMPROBACION REALIZADA
+Se compilo y ejecuto el programa. Se contrastaron los tres niveles con una
+busqueda independiente de todas las combinaciones en 700 casos aleatorios,
+ademas de los estudiantes de ejemplo. Se comprobaron existencia de solucion,
+ausencia de cruces, asignacion completa, preferencias, huecos y optimalidad
+en los niveles 2 y 3. Las pruebas internas no son necesarias para ejecutar
+el proyecto y no se incluyen como parte del codigo principal.

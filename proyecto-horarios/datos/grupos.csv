@@ -1,0 +1,10 @@
+grupoId,materiaId,profesorId,profesorNombre,dia,bloque
+101,1,1,Carlos Perez,1,1
+101,1,1,Carlos Perez,3,1
+102,1,2,Andres Lopez,2,2
+103,1,6,Ana Rojas,1,2
+201,2,3,Juan Gomez,1,2
+202,2,4,Pedro Ruiz,3,2
+301,3,5,Maria Torres,1,3
+401,4,7,Luis Diaz,4,1
+501,5,8,Sara Leon,4,1
